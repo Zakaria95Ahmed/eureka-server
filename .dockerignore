@@ -1,0 +1,12 @@
+target
+.git
+.gitignore
+.idea
+.vscode
+.env
+.env.*
+*.md
+.github
+*.iml
+.DS_Store
+*.log
