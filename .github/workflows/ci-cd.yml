@@ -2,9 +2,10 @@ name: Eureka Server CI/CD
 
 on:
   push:
-    branches: [ "master", "dev" ]
+    branches: [ "main", "dev" ]
   pull_request:
-    branches: [ "master" ]
+    branches: [ "main" ]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -24,10 +25,10 @@ jobs:
       - name: Build and verify with Maven
         run: mvn -B clean verify
 
-  # --- STAGE 2: DEPLOYMENT (Only runs on PUSH/MERGE to master) ---
+  # --- STAGE 2: DEPLOYMENT (manual only: workflow_dispatch on main) ---
   deploy:
     needs: build-verification
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: SSH and Update Service
@@ -38,7 +39,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             cd /home/ec2-user/projects/novabank-eureka-server
-            git pull origin master
+            git pull origin main
             cd /home/ec2-user/projects
             docker compose up -d --build eureka-server
             docker image prune -f
